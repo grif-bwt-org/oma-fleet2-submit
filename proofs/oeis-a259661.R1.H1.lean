@@ -86,41 +86,6 @@ theorem recurrence :
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
   simpa using rec4 m
 
-open PowerSeries in
-theorem gf :
-    PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) * (1 - 10 * X) * (1 + X ^ 2)) = 1 := by
-  have hpoly : ((1 - X) * (1 - 10 * X) * (1 + X ^ 2) : ℚ⟦X⟧)
-      = 1 - C 11 * X ^ 1 + C 11 * X ^ 2 - C 11 * X ^ 3 + C 10 * X ^ 4 := by
-    simp only [map_ofNat]
-    ring
-  have h1 : a 1 = 11 := by
-    have := a_succ 0
-    rw [a_zero] at this
-    simpa using this
-  have h2 : a 2 = 110 := by
-    have := a_succ 1
-    rw [h1] at this
-    simpa using this
-  have h3 : a 3 = 1100 := by
-    have := a_succ 2
-    rw [h2] at this
-    simpa using this
-  rw [hpoly]
-  ext n
-  simp only [mul_sub, mul_add, mul_one, map_sub, map_add, mul_left_comm _ (C _) _,
-    coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_one]
-  rcases Nat.lt_or_ge n 4 with hlt | hge
-  · interval_cases n <;> simp [a_zero, h1, h2, h3] <;> norm_num
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-    have hr := rec4 m
-    have hrq : (a (m + 4) : ℚ) = 11 * a (m + 3) - 11 * a (m + 2) + 11 * a (m + 1) - 10 * a m := by
-      exact_mod_cast hr
-    simp only [show 1 ≤ m + 4 by omega, show 2 ≤ m + 4 by omega, show 3 ≤ m + 4 by omega,
-      show 4 ≤ m + 4 by omega, if_true, show m + 4 - 1 = m + 3 by omega,
-      show m + 4 - 2 = m + 2 by omega, show m + 4 - 3 = m + 1 by omega,
-      show m + 4 - 4 = m by omega, show m + 4 ≠ 0 by omega, if_false]
-    linarith
-
 end OMA.A259661
 
 open OMA.A259661 in
